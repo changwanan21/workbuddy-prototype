@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模型集市 - Model Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #0A0A0F;
+      --bg-secondary: #1A1A2E;
+      --bg-card: #16162A;
+      --bg-hover: #1E1E38;
+      --accent-purple: #8B5CF6;
+      --accent-blue: #6366F1;
+      --accent-gradient: linear-gradient(135deg, #6366F1, #8B5CF6);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --text-primary: #FFFFFF;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --border: #2D2D4A;
+      --glow: rgba(99, 102, 241, 0.3);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 20px; }
+    .logo-icon { width: 36px; height: 36px; background: var(--accent-gradient); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    .search-box { flex: 1; max-width: 480px; margin: 0 40px; position: relative; }
+    .search-box input { width: 100%; padding: 10px 16px 10px 44px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 14px; transition: border-color 0.2s; }
+    .search-box input:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px var(--glow); }
+    .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+    .header-actions { display: flex; align-items: center; gap: 16px; }
+    .balance { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--bg-primary); border-radius: 20px; font-size: 14px; }
+    .balance strong { color: var(--warning); }
+
+    .btn { padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; border: none; display: flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--accent-gradient); color: white; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 20px var(--glow); }
+    .btn-secondary { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--bg-hover); }
+
+    .hero { text-align: center; padding: 60px 32px 40px; background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%); }
+    .hero h1 { font-size: 42px; font-weight: 700; margin-bottom: 16px; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero p { font-size: 18px; color: var(--text-secondary); max-width: 600px; margin: 0 auto 32px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 0 32px 40px; max-width: 1200px; margin: 0 auto; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; text-align: center; }
+    .stat-value { font-size: 32px; font-weight: 700; color: var(--accent-purple); margin-bottom: 4px; }
+    .stat-label { font-size: 14px; color: var(--text-secondary); }
+
+    .filters { padding: 0 32px 24px; max-width: 1400px; margin: 0 auto; }
+    .filter-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .category-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab { padding: 8px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s; color: var(--text-secondary); }
+    .tab:hover { background: var(--bg-hover); }
+    .tab.active { background: var(--accent-gradient); color: white; border-color: transparent; }
+    .filter-select { padding: 8px 32px 8px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 13px; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+
+    .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; padding: 0 32px 60px; max-width: 1400px; margin: 0 auto; }
+
+    .model-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; cursor: pointer; transition: all 0.3s; position: relative; }
+    .model-card:hover { transform: translateY(-4px); border-color: var(--accent-blue); box-shadow: 0 8px 30px rgba(99, 102, 241, 0.15); }
+    .model-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+    .model-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+    .model-info h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+    .model-vendor { font-size: 13px; color: var(--text-muted); }
+    .model-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .model-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tag { padding: 4px 12px; background: var(--bg-primary); border-radius: 12px; font-size: 12px; color: var(--text-secondary); }
+    .tag.highlight { background: rgba(99, 102, 241, 0.15); color: var(--accent-purple); }
+    .model-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--border); }
+    .model-price { font-size: 14px; color: var(--warning); font-weight: 500; }
+    .model-rating { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--text-secondary); }
+    .model-rating i { color: #FBBF24; }
+    .badge { position: absolute; top: 16px; right: 16px; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 500; }
+    .badge.new { background: var(--success); color: white; }
+    .badge.popular { background: var(--danger); color: white; }
+    .badge.industry { background: #0EA5E9; color: white; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s; padding: 20px; }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 24px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; transform: scale(0.95) translateY(20px); transition: transform 0.3s; }
+    .modal-overlay.active .modal { transform: scale(1) translateY(0); }
+    .modal-header { padding: 24px; display: flex; justify-content: space-between; align-items: flex-start; }
+    .modal-close { width: 36px; height: 36px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .modal-model-icon { width: 72px; height: 72px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 16px; }
+    .modal-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .modal-vendor { color: var(--text-secondary); margin-bottom: 16px; font-size: 15px; }
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .modal-section { padding: 24px; border-top: 1px solid var(--border); }
+    .section-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+    .capabilities { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .capability { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+    .capability i { color: var(--success); width: 18px; height: 18px; }
+    .trial-input { width: 100%; padding: 16px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 14px; color: var(--text-primary); font-size: 14px; resize: vertical; min-height: 120px; font-family: inherit; margin-bottom: 16px; }
+    .trial-input:focus { outline: none; border-color: var(--accent-blue); }
+    .trial-input::placeholder { color: var(--text-muted); }
+    .param-row { display: flex; gap: 12px; margin-bottom: 20px; }
+    .param-item { flex: 1; }
+    .param-item label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .param-item input, .param-item select { width: 100%; padding: 10px 12px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 13px; }
+    .param-item input:focus, .param-item select:focus { outline: none; border-color: var(--accent-blue); }
+    .trial-actions { display: flex; gap: 12px; }
+    .trial-actions .btn { flex: 1; justify-content: center; padding: 14px; font-size: 15px; }
+    .btn-run { background: var(--accent-gradient); color: white; flex: 2; }
+    .btn-run:hover { transform: scale(1.02); box-shadow: 0 4px 20px var(--glow); }
+    .pricing-info { background: var(--bg-card); border-radius: 12px; padding: 16px; text-align: center; }
+    .pricing-main { font-size: 24px; font-weight: 700; color: var(--warning); }
+    .pricing-unit { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+    .pricing-note { font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--bg-card); border: 1px solid var(--border); padding: 14px 24px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 14px; opacity: 0; transition: all 0.3s; z-index: 2000; }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.success { border-color: var(--success); }
+    .toast.success i { color: var(--success); }
+    .toast.error { border-color: var(--danger); }
+    .toast.error i { color: var(--danger); }
+
+    .modal::-webkit-scrollbar { width: 6px; }
+    .modal::-webkit-scrollbar-track { background: transparent; }
+    .modal::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    @media (max-width: 768px) {
+      .header { padding: 12px 16px; }
+      .search-box { display: none; }
+      .hero h1 { font-size: 28px; }
+      .stats { grid-template-columns: repeat(2, 1fr); padding: 0 16px 32px; }
+      .filters { padding: 0 16px 24px; }
+      .model-grid { padding: 0 16px 40px; grid-template-columns: 1fr; }
+      .modal-overlay { align-items: flex-end; padding: 0; }
+      .modal { max-height: 95vh; border-radius: 20px 20px 0 0; }
+      .capabilities { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon"><i data-lucide="brain" style="width: 20px; height: 20px; color: white;"></i></div>
+      <span>模型集市</span>
+    </div>
+    <div class="search-box">
+      <i data-lucide="search" style="width: 18px; height: 18px;"></i>
+      <input type="text" placeholder="搜索模型、供应商或能力..." id="searchInput">
+    </div>
+    <div class="header-actions">
+      <div class="balance">
+        <i data-lucide="zap" style="width: 16px; height: 16px; color: var(--warning);"></i>
+        <span><strong>2,480</strong> 算力</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>探索智能的边界</h1>
+    <p>汇聚全球顶级AI模型，一站式体验从模型发现到生产部署的全流程服务</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat-card"><div class="stat-value">128</div><div class="stat-label">精选模型</div></div>
+    <div class="stat-card"><div class="stat-value">5.2B</div><div class="stat-label">总调用量</div></div>
+    <div class="stat-card"><div class="stat-value">8,240</div><div class="stat-label">合作用户</div></div>
+    <div class="stat-card"><div class="stat-value">68%</div><div class="stat-label">成本节省</div></div>
+  </section>
+
+  <section class="filters">
+    <div class="filter-row">
+      <div class="category-tabs">
+        <div class="tab active" data-category="all">全部模型</div>
+        <div class="tab" data-category="llm">大语言模型</div>
+        <div class="tab" data-category="image">图像生成</div>
+        <div class="tab" data-category="voice">语音合成</div>
+        <div class="tab" data-category="industry">行业专用</div>
+      </div>
+      <select class="filter-select" id="sortSelect">
+        <option value="popular">热度最高</option>
+        <option value="price-low">价格从低到高</option>
+        <option value="rating">评分最高</option>
+        <option value="new">最新上线</option>
+      </select>
+    </div>
+  </section>
+
+  <main class="model-grid" id="modelGrid"></main>
+
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <div class="modal-model-icon" id="modalIcon"></div>
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <p class="modal-vendor" id="modalVendor"></p>
+          <div class="modal-tags" id="modalTags"></div>
+        </div>
+        <button class="modal-close" onclick="closeModal()"><i data-lucide="x" style="width: 18px; height: 18px;"></i></button>
+      </div>
+      <div class="modal-section">
+        <h3 class="section-title">模型能力</h3>
+        <div class="capabilities" id="modalCapabilities"></div>
+      </div>
+      <div class="modal-section">
+        <h3 class="section-title">立即试用</h3>
+        <textarea class="trial-input" id="trialInput" placeholder="输入您想要查询的问题或指令..."></textarea>
+        <div class="param-row" id="paramRow">
+          <div class="param-item">
+            <label>温度</label>
+            <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.7" style="width: 100%;">
+            <span style="font-size: 11px; color: var(--text-muted);">0.7</span>
+          </div>
+          <div class="param-item">
+            <label>最大Token</label>
+            <input type="number" id="maxTokens" value="1000" min="100" max="4000" step="100">
+          </div>
+        </div>
+        <div class="trial-actions">
+          <button class="btn btn-secondary" onclick="resetTrial()"><i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i>重置</button>
+          <button class="btn btn-run" id="runBtn" onclick="runModel()"><i data-lucide="play" style="width: 18px; height: 18px;"></i>运行模型</button>
+        </div>
+      </div>
+      <div class="modal-section">
+        <h3 class="section-title">计费方式</h3>
+        <div class="pricing-info">
+          <div class="pricing-main" id="modalPrice"></div>
+          <div class="pricing-unit" id="modalPriceUnit"></div>
+          <div class="pricing-note">套餐包最高可享 7 折优惠</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><i data-lucide="check-circle" style="width: 20px; height: 20px;"></i><span id="toastMessage"></span></div>
+
+  <script>
+    const models = [
+      { id: 1, name: "GPT-4o", vendor: "OpenAI", icon: "🤖", iconColor: "#10A庸", description: "最强大的多模态大模型，支持文本、图像、音频的统一理解与生成", category: "llm", tags: ["多模态", "代码生成", "推理", "最新"], price: { input: 0.003, output: 0.012, unit: "美元/千token" }, rating: 4.9, usage: 1280000, capabilities: ["文本生成", "代码编写", "图像理解", "数据分析", "创意写作", "数学推理"], trialPlaceholder: "帮我分析一下当前AI市场的发展趋势" },
+      { id: 2, name: "Claude 3.5 Sonnet", vendor: "Anthropic", icon: "🧠", iconColor: "#8B5CF6", description: "擅长长文本理解与分析，支持20万token超长上下文", category: "llm", tags: ["长文本", "分析", "安全"], price: { input: 0.003, output: 0.015, unit: "美元/千token" }, rating: 4.8, usage: 856000, capabilities: ["长文本处理", "代码审查", "文档分析", "创意写作", "安全对齐"], trialPlaceholder: "帮我审查这段Python代码的性能问题" },
+      { id: 3, name: "文心一言 4.0", vendor: "百度", icon: "📝", iconColor: "#2936E7", description: "百度自研大语言模型，中文理解与生成能力领先", category: "llm", tags: ["中文优化", "百度云", "最新"], price: { input: 0.012, output: 0.012, unit: "元/千token" }, rating: 4.6, usage: 2340000, capabilities: ["中文处理", "知识问答", "文学创作", "商业文案", "代码生成"], trialPlaceholder: "写一篇关于人工智能的散文" },
+      { id: 4, name: "通义千问 2.5", vendor: "阿里云", icon: "💬", iconColor: "#FF6A00", description: "阿里云大模型，支持中英双语及100+语言", category: "llm", tags: ["多语言", "开源"], price: { input: 0.002, output: 0.006, unit: "元/千token" }, rating: 4.7, usage: 1890000, capabilities: ["多语言处理", "知识问答", "代码助手", "创意文案", "Agent开发"], trialPlaceholder: "帮我翻译这段英文并总结要点" },
+      { id: 5, name: "DALL-E 3", vendor: "OpenAI", icon: "🎨", iconColor: "#10A庸", description: "最新图像生成模型，精准理解复杂指令，生成高质量图片", category: "image", tags: ["图像生成", "艺术", "最新"], badge: "new", price: { input: 0.04, output: 0.08, unit: "美元/张" }, rating: 4.9, usage: 567000, capabilities: ["文生图", "图像编辑", "风格迁移", "海报设计", "概念图"], trialPlaceholder: "画一张未来城市的概念图，科技感风格" },
+      { id: 6, name: "Stable Diffusion XL", vendor: "Stability AI", icon: "✨", iconColor: "#00D2FF", description: "开源图像生成模型，支持高度自定义", category: "image", tags: ["开源", "图像生成", "可定制"], price: { input: 0.001, output: 0.001, unit: "元/次" }, rating: 4.5, usage: 980000, capabilities: ["文生图", "图生图", "局部重绘", "ControlNet", "LoRA定制"], trialPlaceholder: "生成一张赛博朋克风格的插画" },
+      { id: 7, name: "战略新兴分类标注", vendor: "智能空间", icon: "🎯", iconColor: "#0EA5E9", description: "基于深度学习的专利战略新兴产业分类标注模型，自动识别专利所属的新兴产业类别", category: "industry", tags: ["专利分析", "产业分类", "战略新兴", "批量处理"], badge: "industry", price: { input: 0.5, output: 0.5, unit: "元/百条" }, rating: 4.8, usage: 456000, capabilities: ["批量专利分类", "战略新兴产业识别", "置信度评分", "结果导出", "异步处理"], trialPlaceholder: "CN202410001234.5\nCN202410002345.6\nCN202410003456.7", isPatentModel: true, workflowUrl: "workflow.html" },
+      { id: 8, name: "ernie-bot-4", vendor: "百度", icon: "🦉", iconColor: "#2936E7", description: "文心大模型4.0企业版，更强推理能力", category: "llm", tags: ["企业版", "最新"], badge: "popular", price: { input: 0.024, output: 0.048, unit: "元/千token" }, rating: 4.6, usage: 1890000, capabilities: ["企业级应用", "复杂推理", "代码生成", "知识图谱", "插件支持"], trialPlaceholder: "分析这个商业案例的风险与机会" },
+      { id: 9, name: "Midjourney V6", vendor: "Midjourney", icon: "🖼️", iconColor: "#5865F2", description: "艺术级图像生成，擅长创意艺术风格", category: "image", tags: ["艺术", "创意", "高质量"], price: { input: 0.035, output: 0.035, unit: "美元/张" }, rating: 4.9, usage: 423000, capabilities: ["艺术创作", "产品设计", "场景渲染", "头像生成", "风格探索"], trialPlaceholder: "设计一款极简风格的APP图标" },
+      { id: 10, name: "CosyVoice", vendor: "阿里云", icon: "🎙️", iconColor: "#FF6A00", description: "高品质语音合成，支持多语言多音色", category: "voice", tags: ["语音合成", "TTS", "多音色"], price: { input: 0.1, output: 0.1, unit: "元/千次" }, rating: 4.6, usage: 345000, capabilities: ["文字转语音", "声音克隆", "情感合成", "多语言", "实时合成"], trialPlaceholder: "将这段文字转换为语音：欢迎使用智能语音合成服务" },
+      { id: 11, name: "混元-embedding", vendor: "腾讯云", icon: "🔢", iconColor: "#07C160", description: "腾讯自研向量嵌入模型，支持1536维向量输出", category: "llm", tags: ["向量", "RAG", "检索"], price: { input: 0.0001, output: 0.0001, unit: "元/千token" }, rating: 4.7, usage: 1560000, capabilities: ["向量生成", "语义检索", "相似度计算", "知识库构建", "RAG应用"], trialPlaceholder: "将这段文本转换为向量：人工智能技术的发展历程" },
+      { id: 12, name: "GPT-4o-mini", vendor: "OpenAI", icon: "⚡", iconColor: "#10A庸", description: "轻量级高速模型，性价比极佳", category: "llm", tags: ["轻量", "快速", "经济"], badge: "new", price: { input: 0.00015, output: 0.0006, unit: "美元/千token" }, rating: 4.7, usage: 2340000, capabilities: ["快速响应", "文本处理", "代码补全", "摘要生成", "翻译"], trialPlaceholder: "快速总结这篇新闻的核心内容" }
+    ];
+
+    let currentModel = null;
+    let currentCategory = 'all';
+
+    function renderModels() {
+      const grid = document.getElementById('modelGrid');
+      let filteredModels = models;
+      if (currentCategory !== 'all') filteredModels = models.filter(m => m.category === currentCategory);
+      grid.innerHTML = filteredModels.map(model => `
+        <div class="model-card" onclick="goToDetail(${model.id})">
+          ${model.badge ? `<span class="badge ${model.badge}">${model.badge === 'new' ? '新' : model.badge === 'popular' ? '热门' : '行业专用'}</span>` : ''}
+          <div class="model-header">
+            <div class="model-icon" style="background: ${model.iconColor}20;">${model.icon}</div>
+            <div class="model-info"><h3>${model.name}</h3><div class="model-vendor">${model.vendor}</div></div>
+          </div>
+          <p class="model-desc">${model.description}</p>
+          <div class="model-tags">${model.tags.map(tag => `<span class="tag ${tag === '最新' || tag === '热门' || tag === '开源' || tag === '行业专用' || tag === '战略新兴' ? 'highlight' : ''}">${tag}</span>`).join('')}</div>
+          <div class="model-footer">
+            <div class="model-price">¥${model.price.input}/${model.price.unit.split('/')[1]}</div>
+            <div class="model-rating"><i data-lucide="star" style="width: 14px; height: 14px;"></i>${model.rating}</div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function goToDetail(id) {
+      // 跳转到模型详情页
+      window.location.href = 'model-detail.html?model=' + id;
+    }
+    
+    function openModal(id) {
+      currentModel = models.find(m => m.id === id);
+      document.getElementById('modalIcon').innerHTML = `<span style="font-size: 36px;">${currentModel.icon}</span>`;
+      document.getElementById('modalIcon').style.background = currentModel.iconColor + '20';
+      document.getElementById('modalTitle').textContent = currentModel.name;
+      document.getElementById('modalVendor').textContent = currentModel.vendor + ' · ' + currentModel.description;
+      document.getElementById('modalTags').innerHTML = currentModel.tags.map(tag => `<span class="tag highlight">${tag}</span>`).join('');
+      document.getElementById('modalCapabilities').innerHTML = currentModel.capabilities.map(cap => `<div class="capability"><i data-lucide="check"></i>${cap}</div>`).join('');
+      document.getElementById('trialInput').placeholder = currentModel.trialPlaceholder || '输入您想要查询的问题或指令...';
+      document.getElementById('modalPrice').textContent = '¥' + currentModel.price.input;
+      document.getElementById('modalPriceUnit').textContent = currentModel.price.unit;
+      document.getElementById('paramRow').style.display = currentModel.isPatentModel ? 'none' : 'flex';
+      document.getElementById('modalOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); document.body.style.overflow = ''; }
+    function closeModalOnOverlay(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+    function resetTrial() { document.getElementById('trialInput').value = ''; if (currentModel) document.getElementById('trialInput').placeholder = currentModel.trialPlaceholder; }
+
+    function runModel() {
+      const input = document.getElementById('trialInput').value.trim();
+      if (!input) { showToast('请输入内容', 'error'); return; }
+      if (currentModel && currentModel.isPatentModel && currentModel.workflowUrl) {
+        localStorage.setItem('patentNumbers', input);
+        localStorage.setItem('modelInfo', JSON.stringify({ id: currentModel.id, name: currentModel.name, price: currentModel.price }));
+        window.location.href = currentModel.workflowUrl;
+        return;
+      }
+      showToast('模型运行中...', 'success');
+      setTimeout(() => showToast('演示模式：功能已触发', 'success'), 1500);
+    }
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentCategory = tab.dataset.category;
+        renderModels();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      document.querySelectorAll('.model-card').forEach((card, index) => {
+        const model = models[index];
+        if (!model) return;
+        const match = model.name.toLowerCase().includes(query) || model.vendor.toLowerCase().includes(query) || model.description.toLowerCase().includes(query);
+        card.style.display = match ? 'block' : 'none';
+      });
+    });
+
+    document.getElementById('temperature').addEventListener('input', (e) => { e.target.nextElementSibling.textContent = e.target.value; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+    function showToast(message, type = '') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = message;
+      toast.className = 'toast ' + type;
+      lucide.createIcons();
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    renderModels();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
