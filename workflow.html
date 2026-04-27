@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>战略新兴分类标注 - 模型使用</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #0A0A0F;
+      --bg-secondary: #1A1A2E;
+      --bg-card: #16162A;
+      --bg-hover: #1E1E38;
+      --accent-purple: #8B5CF6;
+      --accent-blue: #6366F1;
+      --accent-gradient: linear-gradient(135deg, #6366F1, #8B5CF6);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --text-primary: #FFFFFF;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --border: #2D2D4A;
+      --glow: rgba(99, 102, 241, 0.3);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .btn-back { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; color: var(--text-secondary); font-size: 14px; cursor: pointer; transition: all 0.2s; }
+    .btn-back:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    .header-center { display: flex; align-items: center; gap: 12px; }
+    .model-icon-small { width: 36px; height: 36px; border-radius: 10px; background: rgba(14, 165, 233, 0.2); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .task-name { font-size: 16px; font-weight: 600; }
+
+    .balance { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--bg-primary); border-radius: 20px; font-size: 14px; }
+    .balance strong { color: var(--warning); }
+
+    /* Main Container */
+    .container { max-width: 900px; margin: 0 auto; padding: 40px 32px; }
+
+    /* Step Indicator */
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 48px;
+      position: relative;
+      padding: 0 20px;
+    }
+
+    .step-indicator::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 60px;
+      right: 60px;
+      height: 3px;
+      background: var(--border);
+      z-index: 0;
+    }
+
+    .step { display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; z-index: 1; }
+    .step-circle { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-card); border: 3px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--text-muted); transition: all 0.3s; }
+    .step.active .step-circle { background: var(--accent-gradient); border-color: transparent; color: white; box-shadow: 0 0 20px var(--glow); transform: scale(1.1); }
+    .step.completed .step-circle { background: var(--success); border-color: transparent; color: white; }
+    .step-label { font-size: 12px; color: var(--text-muted); text-align: center; max-width: 70px; }
+    .step.active .step-label { color: var(--accent-purple); font-weight: 500; }
+    .step.completed .step-label { color: var(--success); }
+
+    /* Workflow Content */
+    .workflow-content { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 20px; padding: 32px; }
+
+    .content-header { margin-bottom: 32px; }
+    .content-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+    .content-desc { font-size: 15px; color: var(--text-secondary); }
+
+    /* Task Info Card */
+    .task-info { background: var(--bg-card); border-radius: 14px; padding: 20px; margin-bottom: 24px; }
+    .task-info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .task-info-row:last-child { border-bottom: none; }
+    .task-info-label { color: var(--text-secondary); }
+    .task-info-value { font-weight: 500; }
+    .task-info-value.warning { color: var(--warning); }
+
+    /* Input Area */
+    .input-section { margin-bottom: 24px; }
+    .input-label { font-size: 14px; font-weight: 500; margin-bottom: 12px; color: var(--text-secondary); }
+
+    .method-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .method-tab { flex: 1; padding: 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; text-align: center; font-size: 13px; cursor: pointer; transition: all 0.2s; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .method-tab:hover { background: var(--bg-hover); }
+    .method-tab.active { background: rgba(99, 102, 241, 0.15); border-color: var(--accent-purple); color: var(--accent-purple); }
+
+    .method-content { display: none; }
+    .method-content.active { display: block; }
+
+    .patent-textarea { width: 100%; padding: 16px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; color: var(--text-primary); font-size: 13px; resize: vertical; min-height: 180px; font-family: 'JetBrains Mono', monospace; line-height: 1.8; }
+    .patent-textarea:focus { outline: none; border-color: var(--accent-blue); }
+    .patent-textarea::placeholder { color: var(--text-muted); }
+    .input-hint { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+    .input-count { font-size: 12px; color: var(--text-muted); margin-top: 8px; text-align: right; }
+    .input-count.warning { color: var(--warning); }
+    .input-count.danger { color: var(--danger); }
+
+    /* File Upload */
+    .file-upload { border: 2px dashed var(--border); border-radius: 14px; padding: 40px; text-align: center; cursor: pointer; transition: all 0.2s; }
+    .file-upload:hover { border-color: var(--accent-blue); background: rgba(99, 102, 241, 0.05); }
+    .file-upload.dragover { border-color: var(--accent-purple); background: rgba(139, 92, 246, 0.1); }
+    .file-upload i { color: var(--text-muted); margin-bottom: 16px; }
+    .file-upload h4 { font-size: 16px; margin-bottom: 8px; }
+    .file-upload p { font-size: 13px; color: var(--text-muted); }
+    .file-upload input { display: none; }
+
+    /* History List */
+    .history-list { background: var(--bg-card); border-radius: 14px; overflow: hidden; }
+    .history-item { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.2s; }
+    .history-item:hover { background: var(--bg-hover); }
+    .history-item:last-child { border-bottom: none; }
+    .history-info { display: flex; align-items: center; gap: 14px; }
+    .history-icon { width: 40px; height: 40px; background: var(--bg-primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent-purple); }
+    .history-name { font-size: 14px; font-weight: 500; }
+    .history-meta { font-size: 12px; color: var(--text-muted); }
+    .history-count { font-size: 12px; color: var(--text-secondary); background: var(--bg-primary); padding: 6px 12px; border-radius: 6px; }
+
+    /* Template Download */
+    .template-section { margin-top: 24px; }
+    .template-card { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: var(--bg-card); border-radius: 10px; cursor: pointer; transition: background 0.2s; }
+    .template-card:hover { background: var(--bg-hover); }
+    .template-info { display: flex; align-items: center; gap: 14px; }
+    .template-icon { width: 44px; height: 44px; background: rgba(16, 185, 129, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--success); }
+    .template-name { font-size: 14px; font-weight: 500; }
+    .template-desc { font-size: 12px; color: var(--text-muted); }
+    .btn { padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; border: none; display: flex; align-items: center; gap: 8px; }
+    .btn-secondary { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--bg-hover); }
+    .btn-primary { background: var(--accent-gradient); color: white; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 20px var(--glow); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #0D9668; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* Parameters */
+    .param-config { background: var(--bg-card); border-radius: 14px; padding: 20px; margin-bottom: 24px; }
+    .param-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .param-row:last-child { border-bottom: none; }
+    .param-label { font-size: 14px; }
+    .param-label small { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .param-config select { padding: 10px 14px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 13px; min-width: 180px; }
+    .param-config select:focus { outline: none; border-color: var(--accent-blue); }
+
+    /* Pricing Summary */
+    .pricing-summary { background: var(--bg-card); border-radius: 14px; padding: 20px; margin-bottom: 24px; }
+    .pricing-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 14px; }
+    .pricing-row.total { border-top: 2px solid var(--border); margin-top: 10px; padding-top: 16px; font-weight: 600; font-size: 16px; }
+    .pricing-row .value { font-weight: 500; }
+    .pricing-row.total .value { color: var(--warning); }
+    .balance-check { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: rgba(16, 185, 129, 0.1); border-radius: 8px; font-size: 13px; color: var(--success); margin-top: 16px; }
+
+    /* Progress */
+    .progress-section { text-align: center; padding: 40px 0; }
+    .progress-circle { width: 140px; height: 140px; margin: 0 auto 24px; position: relative; }
+    .progress-circle svg { transform: rotate(-90deg); }
+    .progress-circle .bg { fill: none; stroke: var(--bg-card); stroke-width: 10; }
+    .progress-circle .progress { fill: none; stroke: url(#gradient); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.5s; }
+    .progress-circle .value { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 32px; font-weight: 700; color: var(--accent-purple); }
+    .progress-status { font-size: 16px; color: var(--text-secondary); margin-bottom: 8px; }
+    .progress-detail { font-size: 13px; color: var(--text-muted); }
+
+    /* Queue */
+    .queue-list { margin-top: 32px; }
+    .queue-title { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .queue-item { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--bg-card); border-radius: 10px; margin-bottom: 8px; }
+    .queue-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .queue-icon.pending { background: var(--bg-primary); color: var(--text-muted); }
+    .queue-icon.running { background: rgba(99, 102, 241, 0.2); color: var(--accent-purple); animation: spin 1s linear infinite; }
+    .queue-icon.completed { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .queue-name { font-size: 14px; font-weight: 500; flex: 1; }
+    .queue-status { font-size: 12px; }
+    .queue-status.pending { color: var(--text-muted); }
+    .queue-status.running { color: var(--accent-purple); }
+    .queue-status.completed { color: var(--success); }
+
+    /* Results */
+    .results-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .result-stat { background: var(--bg-card); border-radius: 12px; padding: 20px; text-align: center; }
+    .result-stat .value { font-size: 28px; font-weight: 700; color: var(--accent-purple); }
+    .result-stat .value.success { color: var(--success); }
+    .result-stat .value.purple { color: var(--accent-purple); }
+    .result-stat .label { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+    .result-preview { background: var(--bg-card); border-radius: 14px; overflow: hidden; }
+    .result-preview-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .result-preview-header h4 { font-size: 14px; font-weight: 500; }
+    .result-table { width: 100%; font-size: 13px; }
+    .result-table th { background: var(--bg-primary); padding: 12px 16px; text-align: left; font-weight: 500; color: var(--text-secondary); font-size: 12px; }
+    .result-table td { padding: 12px 16px; border-top: 1px solid var(--border); }
+    .result-table td:first-child { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .category-badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+    .category-badge.emerging { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .category-badge.traditional { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+
+    /* Actions */
+    .workflow-actions { display: flex; gap: 12px; margin-top: 32px; }
+    .workflow-actions .btn { flex: 1; justify-content: center; padding: 16px; font-size: 15px; }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--bg-card); border: 1px solid var(--border); padding: 14px 24px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 14px; opacity: 0; transition: all 0.3s; z-index: 1000; }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.success { border-color: var(--success); }
+    .toast.success i { color: var(--success); }
+
+    /* SVG Gradient */
+    svg { position: absolute; width: 0; height: 0; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header { padding: 12px 16px; flex-wrap: wrap; gap: 12px; }
+      .header-center { order: -1; width: 100%; justify-content: center; }
+      .container { padding: 24px 16px; }
+      .step-indicator { padding: 0; }
+      .step-indicator::before { display: none; }
+      .step-label { display: none; }
+      .workflow-content { padding: 20px; }
+      .method-tabs { flex-direction: column; }
+      .results-summary { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <svg>
+    <defs>
+      <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#6366F1"/>
+        <stop offset="100%" stop-color="#8B5CF6"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <header class="header">
+    <div class="header-left">
+      <button class="btn-back" onclick="goBack()">
+        <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+        返回集市
+      </button>
+    </div>
+    <div class="header-center">
+      <div class="model-icon-small">🎯</div>
+      <span class="task-name" id="taskName">战略新兴分类标注</span>
+    </div>
+    <div class="balance">
+      <i data-lucide="zap" style="width: 16px; height: 16px; color: var(--warning);"></i>
+      <span><strong>2,480</strong> 算力</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="step-indicator" id="stepIndicator">
+      <div class="step active" data-step="1"><div class="step-circle">1</div><span class="step-label">创建任务</span></div>
+      <div class="step" data-step="2"><div class="step-circle">2</div><span class="step-label">输入专利号</span></div>
+      <div class="step" data-step="3"><div class="step-circle">3</div><span class="step-label">参数配置</span></div>
+      <div class="step" data-step="4"><div class="step-circle">4</div><span class="step-label">确认支付</span></div>
+      <div class="step" data-step="5"><div class="step-circle">5</div><span class="step-label">处理中</span></div>
+      <div class="step" data-step="6"><div class="step-circle">6</div><span class="step-label">查看结果</span></div>
+    </div>
+
+    <div class="workflow-content" id="workflowContent">
+      <!-- Content will be rendered dynamically -->
+    </div>
+  </main>
+
+  <div class="toast" id="toast"><i data-lucide="check-circle" style="width: 20px; height: 20px;"></i><span id="toastMessage"></span></div>
+
+  <script>
+    // State
+    let currentStep = 1;
+    let patentNumbers = '';
+    let taskConfig = {};
+    let progress = 0;
+    let isProcessing = false;
+
+    // Sample data
+    const patentHistory = [
+      { id: 1, name: '2024年半导体专利', count: 1245, date: '2026-04-20' },
+      { id: 2, name: '新能源电池技术', count: 856, date: '2026-04-15' },
+      { id: 3, name: '人工智能算法', count: 2340, date: '2026-04-10' }
+    ];
+
+    const sampleResults = [
+      { patent: 'CN202410001234.5', category: '新一代信息技术', confidence: 96.8, sub: '人工智能' },
+      { patent: 'CN202410002345.6', category: '高端装备制造', confidence: 94.2, sub: '智能制造' },
+      { patent: 'CN202410003456.7', category: '新材料', confidence: 91.5, sub: '先进复合材料' },
+      { patent: 'CN202410004567.8', category: '新能源', confidence: 98.1, sub: '新能源汽车' },
+      { patent: 'CN202410005678.9', category: '节能环保', confidence: 89.3, sub: '高效节能' }
+    ];
+
+    // Init
+    function init() {
+      const savedNumbers = localStorage.getItem('patentNumbers');
+      if (savedNumbers) patentNumbers = savedNumbers;
+
+      const savedConfig = localStorage.getItem('taskConfig');
+      if (savedConfig) taskConfig = JSON.parse(savedConfig);
+
+      renderStep(currentStep);
+      lucide.createIcons();
+    }
+
+    // Go Back
+    function goBack() {
+      localStorage.removeItem('patentNumbers');
+      localStorage.removeItem('taskConfig');
+      window.location.href = 'index.html';
+    }
+
+    // Render Step
+    function renderStep(step) {
+      currentStep = step;
+      updateStepIndicator();
+      const content = document.getElementById('workflowContent');
+
+      const renders = {
+        1: renderStep1,
+        2: renderStep2,
+        3: renderStep3,
+        4: renderStep4,
+        5: renderStep5,
+        6: renderStep6
+      };
+
+      content.innerHTML = renders[step]();
+      lucide.createIcons();
+      attachListeners();
+    }
+
+    // Update Step Indicator
+    function updateStepIndicator() {
+      document.querySelectorAll('.step').forEach((el, i) => {
+        const stepNum = i + 1;
+        el.classList.remove('active', 'completed');
+        if (stepNum < currentStep) el.classList.add('completed');
+        else if (stepNum === currentStep) el.classList.add('active');
+      });
+    }
+
+    // Step 1: Create Task
+    function renderStep1() {
+      return `
+        <div class="content-header">
+          <h2 class="content-title">创建标注任务</h2>
+          <p class="content-desc">为本次专利分类任务命名，便于后续管理和查找</p>
+        </div>
+
+        <div class="task-info">
+          <div class="task-info-row">
+            <span class="task-info-label">模型</span>
+            <span class="task-info-value">战略新兴分类标注</span>
+          </div>
+          <div class="task-info-row">
+            <span class="task-info-label">供应商</span>
+            <span class="task-info-value">智能空间</span>
+          </div>
+          <div class="task-info-row">
+            <span class="task-info-label">单价</span>
+            <span class="task-info-value warning">¥0.50 / 百条</span>
+          </div>
+        </div>
+
+        <div class="input-section">
+          <label class="input-label">任务名称</label>
+          <textarea class="patent-textarea" id="taskNameInput" placeholder="请输入任务名称" style="min-height: 80px;">2026年战略新兴产业专利分析</textarea>
+        </div>
+
+        <div class="workflow-actions">
+          <button class="btn btn-primary" onclick="goToStep(2)">
+            下一步：输入专利号
+            <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    // Step 2: Input Patent Numbers
+    function renderStep2() {
+      const count = patentNumbers ? patentNumbers.split(/[,\n]/).filter(p => p.trim()).length : 0;
+      return `
+        <button class="btn-back" onclick="goToStep(1)" style="margin-bottom: 24px;">
+          <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
+          返回上一步
+        </button>
+
+        <div class="content-header">
+          <h2 class="content-title">输入专利申请号</h2>
+          <p class="content-desc">支持多种方式输入专利号，最多500条/批次</p>
+        </div>
+
+        <div class="method-tabs">
+          <div class="method-tab active" data-method="paste" onclick="switchMethod('paste')">
+            <i data-lucide="pencil" style="width: 20px; height: 20px;"></i>
+            文本粘贴
+          </div>
+          <div class="method-tab" data-method="upload" onclick="switchMethod('upload')">
+            <i data-lucide="upload" style="width: 20px; height: 20px;"></i>
+            上传文件
+          </div>
+          <div class="method-tab" data-method="history" onclick="switchMethod('history')">
+            <i data-lucide="history" style="width: 20px; height: 20px;"></i>
+            历史复用
+          </div>
+        </div>
+
+        <div class="method-content active" data-method="paste">
+          <textarea class="patent-textarea" id="patentTextarea" placeholder="请粘贴专利申请号，每行一个或用逗号分隔...&#10;&#10;格式示例：&#10;CN202410001234.5&#10;CN202410002345.6&#10;202410003456">${patentNumbers || ''}</textarea>
+          <p class="input-count ${count > 500 ? 'danger' : count > 400 ? 'warning' : ''}">已输入 <strong>${count}</strong> 条专利号 ${count > 500 ? '（超出上限）' : count > 400 ? '（接近上限）' : ''}</p>
+          <p class="input-hint">支持格式：CN + 申请号，也可直接输入数字代码</p>
+        </div>
+
+        <div class="method-content" data-method="upload">
+          <div class="file-upload" id="fileUpload" onclick="document.getElementById('fileInput').click()">
+            <i data-lucide="file-up" style="width: 48px; height: 48px;"></i>
+            <h4>点击或拖拽上传文件</h4>
+            <p>支持 .txt、.xlsx、.csv 格式，文件大小不超过 10MB</p>
+            <input type="file" id="fileInput" accept=".txt,.xlsx,.csv" onchange="handleFileUpload(event)">
+          </div>
+        </div>
+
+        <div class="method-content" data-method="history">
+          <div class="history-list">
+            ${patentHistory.map(h => `
+              <div class="history-item" onclick="useHistory(${h.id})">
+                <div class="history-info">
+                  <div class="history-icon"><i data-lucide="folder" style="width: 18px; height: 18px;"></i></div>
+                  <div>
+                    <div class="history-name">${h.name}</div>
+                    <div class="history-meta">${h.date}</div>
+                  </div>
+                </div>
+                <span class="history-count">${h.count} 条</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="template-section">
+          <div class="template-card">
+            <div class="template-info">
+              <div class="template-icon"><i data-lucide="file-spreadsheet" style="width: 22px; height: 22px;"></i></div>
+              <div>
+                <div class="template-name">专利号导入模板</div>
+                <div class="template-desc">Excel格式，含示例数据</div>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-secondary" onclick="downloadTemplate()">
+              <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+              下载
+            </button>
+          </div>
+        </div>
+
+        <div class="workflow-actions">
+          <button class="btn btn-secondary" onclick="goToStep(1)">上一步</button>
+          <button class="btn btn-primary" onclick="goToStep(3)">
+            下一步：参数配置
+            <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    // Step 3: Parameters
+    function renderStep3() {
+      return `
+        <button class="btn-back" onclick="goToStep(2)" style="margin-bottom: 24px;">
+          <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
+          返回上一步
+        </button>
+
+        <div class="content-header">
+          <h2 class="content-title">配置标注参数</h2>
+          <p class="content-desc">根据需要调整分类标注的详细参数</p>
+        </div>
+
+        <div class="param-config">
+          <div class="param-row">
+            <div class="param-label">
+              标注类型
+              <small>选择需要输出的分类层级</small>
+            </div>
+            <select id="labelType">
+              <option value="primary" selected>仅一级分类</option>
+              <option value="detailed">一二级分类（详细）</option>
+              <option value="full">全部分类含置信度</option>
+            </select>
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              置信度阈值
+              <small>低于此值的标注将标记为"待确认"</small>
+            </div>
+            <select id="threshold">
+              <option value="0.9">高 (≥90%)</option>
+              <option value="0.8" selected>中 (≥80%)</option>
+              <option value="0.7">低 (≥70%)</option>
+            </select>
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              结果格式
+              <small>导出文件的格式</small>
+            </div>
+            <select id="exportFormat">
+              <option value="xlsx" selected>Excel (.xlsx)</option>
+              <option value="csv">CSV (.csv)</option>
+              <option value="json">JSON (.json)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="workflow-actions">
+          <button class="btn btn-secondary" onclick="goToStep(2)">上一步</button>
+          <button class="btn btn-primary" onclick="goToStep(4)">
+            下一步：确认订单
+            <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    // Step 4: Confirm & Pay
+    function renderStep4() {
+      const count = patentNumbers ? patentNumbers.split(/[,\n]/).filter(p => p.trim()).length : 0;
+      const estimatedCount = count > 0 ? count : 350;
+      const unitPrice = 0.5;
+      const batches = Math.ceil(estimatedCount / 100);
+      const totalCost = batches * unitPrice;
+
+      return `
+        <button class="btn-back" onclick="goToStep(3)" style="margin-bottom: 24px;">
+          <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
+          返回上一步
+        </button>
+
+        <div class="content-header">
+          <h2 class="content-title">确认订单</h2>
+          <p class="content-desc">请确认任务信息并完成支付</p>
+        </div>
+
+        <div class="pricing-summary">
+          <div class="pricing-row">
+            <span>任务名称</span>
+            <span class="value">${taskConfig.taskName || '2026年战略新兴产业专利分析'}</span>
+          </div>
+          <div class="pricing-row">
+            <span>专利数量</span>
+            <span class="value">${estimatedCount} 条</span>
+          </div>
+          <div class="pricing-row">
+            <span>单价</span>
+            <span class="value">¥${unitPrice}/百条</span>
+          </div>
+          <div class="pricing-row">
+            <span>计费批次</span>
+            <span class="value">${batches} 批次</span>
+          </div>
+          <div class="pricing-row total">
+            <span>应付金额</span>
+            <span class="value">¥${totalCost.toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div class="balance-check">
+          <i data-lucide="check-circle" style="width: 18px; height: 18px;"></i>
+          账户余额充足（当前可用：2,480 算力）
+        </div>
+
+        <div class="workflow-actions">
+          <button class="btn btn-secondary" onclick="goToStep(3)">上一步</button>
+          <button class="btn btn-success" onclick="submitTask()">
+            <i data-lucide="check" style="width: 16px; height: 16px;"></i>
+            确认提交（扣费 ¥${totalCost.toFixed(2)}）
+          </button>
+        </div>
+      `;
+    }
+
+    // Step 5: Processing
+    function renderStep5() {
+      return `
+        <div class="content-header">
+          <h2 class="content-title">后台处理中</h2>
+          <p class="content-desc">任务已提交，请耐心等待处理完成</p>
+        </div>
+
+        <div class="progress-section">
+          <div class="progress-circle">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle class="bg" cx="70" cy="70" r="60"/>
+              <circle class="progress" id="progressCircle" cx="70" cy="70" r="60" stroke-dasharray="${2 * Math.PI * 60}" stroke-dashoffset="${2 * Math.PI * 60}"/>
+            </svg>
+            <span class="value" id="progressValue">0%</span>
+          </div>
+          <p class="progress-status">正在处理中，预计剩余 2 分 30 秒</p>
+          <p class="progress-detail">正在分析第 <span id="currentBatch">1</span> / 4 批次</p>
+        </div>
+
+        <div class="queue-list">
+          <p class="queue-title">处理队列</p>
+          <div class="queue-item completed">
+            <div class="queue-icon completed"><i data-lucide="check" style="width: 14px; height: 14px;"></i></div>
+            <span class="queue-name">批次 1：100条</span>
+            <span class="queue-status completed">已完成</span>
+          </div>
+          <div class="queue-item">
+            <div class="queue-icon running"><i data-lucide="loader" style="width: 14px; height: 14px;"></i></div>
+            <span class="queue-name">批次 2：100条</span>
+            <span class="queue-status running">处理中...</span>
+          </div>
+          <div class="queue-item">
+            <div class="queue-icon pending"><i data-lucide="clock" style="width: 14px; height: 14px;"></i></div>
+            <span class="queue-name">批次 3：100条</span>
+            <span class="queue-status pending">等待中</span>
+          </div>
+          <div class="queue-item">
+            <div class="queue-icon pending"><i data-lucide="clock" style="width: 14px; height: 14px;"></i></div>
+            <span class="queue-name">批次 4：50条</span>
+            <span class="queue-status pending">等待中</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Step 6: Results
+    function renderStep6() {
+      const highTech = sampleResults.filter(r => r.confidence >= 95).length;
+      const emerging = sampleResults.filter(r => r.confidence >= 80 && r.confidence < 95).length;
+
+      return `
+        <div class="content-header">
+          <h2 class="content-title">标注结果</h2>
+          <p class="content-desc">任务已完成，以下是分类标注结果</p>
+        </div>
+
+        <div class="results-summary">
+          <div class="result-stat">
+            <div class="value">${sampleResults.length}</div>
+            <div class="label">总专利数</div>
+          </div>
+          <div class="result-stat">
+            <div class="value success">${highTech}</div>
+            <div class="label">高新技术</div>
+          </div>
+          <div class="result-stat">
+            <div class="value purple">${emerging}</div>
+            <div class="label">战略新兴</div>
+          </div>
+        </div>
+
+        <div class="result-preview">
+          <div class="result-preview-header">
+            <h4>结果预览（前5条）</h4>
+            <button class="btn btn-sm btn-secondary" onclick="downloadResults()">
+              <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+              下载全部
+            </button>
+          </div>
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th>专利号</th>
+                <th>一级分类</th>
+                <th>二级分类</th>
+                <th>置信度</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sampleResults.map(r => `
+                <tr>
+                  <td>${r.patent}</td>
+                  <td><span class="category-badge emerging">${r.category}</span></td>
+                  <td>${r.sub}</td>
+                  <td style="color: ${r.confidence >= 95 ? 'var(--success)' : r.confidence >= 80 ? 'var(--accent-purple)' : 'var(--warning)'};">${r.confidence}%</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="workflow-actions">
+          <button class="btn btn-secondary" onclick="startNew()">
+            <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+            新建任务
+          </button>
+          <button class="btn btn-primary" onclick="downloadResults()">
+            <i data-lucide="download" style="width: 16px; height: 16px;"></i>
+            下载结果
+          </button>
+        </div>
+      `;
+    }
+
+    // Navigation
+    function goToStep(step) {
+      // Save data before leaving step 2
+      if (currentStep === 2 && step > 2) {
+        const textarea = document.getElementById('patentTextarea');
+        if (textarea) patentNumbers = textarea.value;
+        localStorage.setItem('patentNumbers', patentNumbers);
+      }
+      if (currentStep === 1 && step > 1) {
+        const nameInput = document.getElementById('taskNameInput');
+        if (nameInput) taskConfig.taskName = nameInput.value;
+        localStorage.setItem('taskConfig', JSON.stringify(taskConfig));
+      }
+
+      renderStep(step);
+
+      if (step === 5 && !isProcessing) {
+        startProgress();
+      }
+    }
+
+    // Progress Simulation
+    function startProgress() {
+      isProcessing = true;
+      progress = 0;
+
+      const interval = setInterval(() => {
+        if (progress >= 100 || !isProcessing) {
+          clearInterval(interval);
+          if (progress >= 100) {
+            setTimeout(() => goToStep(6), 500);
+          }
+          return;
+        }
+
+        progress += Math.random() * 3 + 1;
+        if (progress > 100) progress = 100;
+
+        const circle = document.getElementById('progressCircle');
+        const value = document.getElementById('progressValue');
+        const batch = document.getElementById('currentBatch');
+
+        if (circle && value) {
+          const circumference = 2 * Math.PI * 60;
+          circle.style.strokeDashoffset = circumference * (1 - progress / 100);
+          value.textContent = Math.round(progress) + '%';
+          if (batch) batch.textContent = Math.min(Math.ceil(progress / 25), 4);
+        }
+      }, 200);
+    }
+
+    // Submit Task
+    function submitTask() {
+      showToast('任务提交成功，正在排队处理...', 'success');
+      setTimeout(() => goToStep(5), 1000);
+    }
+
+    // Method Switch
+    function switchMethod(method) {
+      document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.method-content').forEach(c => c.classList.remove('active'));
+      document.querySelector(`.method-tab[data-method="${method}"]`).classList.add('active');
+      document.querySelector(`.method-content[data-method="${method}"]`).classList.add('active');
+    }
+
+    // Use History
+    function useHistory(id) {
+      const history = patentHistory.find(h => h.id === id);
+      if (history) {
+        patentNumbers = Array.from({length: history.count}, (_, i) => `CN2024${String(1000000 + i).padStart(7, '0')}.${String(Math.floor(Math.random() * 9) + 1)}`).join('\n');
+        showToast(`已加载 "${history.name}"，共 ${history.count} 条专利号`, 'success');
+        document.getElementById('patentTextarea').value = patentNumbers;
+        updatePatentCount();
+      }
+    }
+
+    // File Upload
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        showToast(`已选择文件：${file.name}`, 'success');
+        setTimeout(() => {
+          patentNumbers = Array.from({length: 286}, (_, i) => `CN2024${String(1000000 + i).padStart(7, '0')}.${String(Math.floor(Math.random() * 9) + 1)}`).join('\n');
+          showToast('文件解析完成，已加载 286 条专利号', 'success');
+          document.getElementById('patentTextarea').value = patentNumbers;
+          updatePatentCount();
+        }, 1000);
+      }
+    }
+
+    // Update Patent Count
+    function updatePatentCount() {
+      const count = patentNumbers ? patentNumbers.split(/[,\n]/).filter(p => p.trim()).length : 0;
+      const countEl = document.querySelector('.input-count');
+      if (countEl) {
+        countEl.innerHTML = `已输入 <strong>${count}</strong> 条专利号 ${count > 500 ? '（超出上限）' : count > 400 ? '（接近上限）' : ''}`;
+        countEl.className = `input-count ${count > 500 ? 'danger' : count > 400 ? 'warning' : ''}`;
+      }
+    }
+
+    // Download Template
+    function downloadTemplate() {
+      showToast('模板文件已开始下载...', 'success');
+    }
+
+    // Download Results
+    function downloadResults() {
+      showToast('结果文件已开始下载...', 'success');
+    }
+
+    // Start New
+    function startNew() {
+      patentNumbers = '';
+      taskConfig = {};
+      progress = 0;
+      isProcessing = false;
+      localStorage.removeItem('patentNumbers');
+      localStorage.removeItem('taskConfig');
+      goToStep(1);
+    }
+
+    // Attach Listeners
+    function attachListeners() {
+      const fileUpload = document.getElementById('fileUpload');
+      if (fileUpload) {
+        fileUpload.addEventListener('dragover', (e) => { e.preventDefault(); fileUpload.classList.add('dragover'); });
+        fileUpload.addEventListener('dragleave', () => fileUpload.classList.remove('dragover'));
+        fileUpload.addEventListener('drop', (e) => {
+          e.preventDefault();
+          fileUpload.classList.remove('dragover');
+          const file = e.dataTransfer.files[0];
+          if (file) { showToast(`已上传：${file.name}`, 'success'); }
+        });
+      }
+
+      const textarea = document.getElementById('patentTextarea');
+      if (textarea) {
+        textarea.addEventListener('input', () => {
+          patentNumbers = textarea.value;
+          updatePatentCount();
+        });
+      }
+    }
+
+    // Toast
+    function showToast(message, type = '') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = message;
+      toast.className = 'toast ' + type;
+      lucide.createIcons();
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Init
+    init();
+  </script>
+</body>
+</html>
