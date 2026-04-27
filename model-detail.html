@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模型详情</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #13131a;
+            --bg-tertiary: #1a1a24;
+            --bg-card: #1e1e2a;
+            --border-color: #2a2a3a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --text-muted: #606070;
+            --accent-purple: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --accent-green: #22c55e;
+            --accent-orange: #f59e0b;
+            --accent-pink: #ec4899;
+        }
+        
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        /* Header */
+        .header {
+            background: rgba(19, 19, 26, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .back-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .header-nav {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .nav-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .nav-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--text-muted);
+        }
+        
+        .nav-btn.primary {
+            background: var(--accent-purple);
+            border-color: var(--accent-purple);
+            color: white;
+        }
+        
+        /* Main Content */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        
+        /* Hero Section */
+        .hero {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 32px;
+            margin-bottom: 48px;
+            padding-bottom: 48px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .model-icon-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .model-info {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .model-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            width: fit-content;
+        }
+        
+        .model-badge.new {
+            background: rgba(139, 92, 246, 0.15);
+            color: #a78bfa;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .model-badge.popular {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .model-badge.industry {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .model-name {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #a0a0b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .model-vendor {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .model-desc {
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+        
+        .model-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 8px;
+        }
+        
+        .stat {
+            text-align: left;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        /* Tags */
+        .tags-section {
+            margin-bottom: 48px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tags-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .tag {
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .tag.highlight {
+            background: rgba(139, 92, 246, 0.15);
+            border-color: rgba(139, 92, 246, 0.3);
+            color: #a78bfa;
+        }
+        
+        /* Capabilities */
+        .capabilities-section {
+            margin-bottom: 48px;
+        }
+        
+        .capabilities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        
+        .capability-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.2s;
+        }
+        
+        .capability-card:hover {
+            border-color: var(--text-muted);
+            transform: translateY(-2px);
+        }
+        
+        .capability-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .capability-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .capability-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .capability-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        /* Pricing */
+        .pricing-section {
+            margin-bottom: 48px;
+        }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .pricing-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+        }
+        
+        .pricing-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        
+        .pricing-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .pricing-unit {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        
+        /* Try Section */
+        .try-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+        }
+        
+        .try-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        
+        .try-title {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .try-input-area {
+            position: relative;
+            margin-bottom: 16px;
+        }
+        
+        .try-input {
+            width: 100%;
+            height: 120px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            color: var(--text-primary);
+            font-size: 14px;
+            resize: none;
+            transition: border-color 0.2s;
+        }
+        
+        .try-input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+        }
+        
+        .try-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .input-hint {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .try-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        
+        .param-select {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .param-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .param-dropdown {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .run-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .run-btn.green {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            box-shadow: 0 4px 16px rgba(34, 197, 94, 0.3);
+        }
+        
+        .run-btn.green:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(34, 197, 94, 0.4);
+        }
+        
+        .run-btn.purple {
+            background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+        }
+        
+        .run-btn.purple:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(139, 92, 246, 0.4);
+        }
+        
+        .run-btn.blue {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+        }
+        
+        .run-btn.blue:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(59, 130, 246, 0.4);
+        }
+        
+        /* 试运行按钮样式 */
+        .trial-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .trial-test-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .trial-test-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-purple);
+            color: var(--accent-purple);
+        }
+        
+        .trial-test-btn span:first-child {
+            font-size: 12px;
+        }
+        
+        /* 试用结果区域 */
+        .trial-result-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .trial-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .trial-result-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        
+        .result-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .result-badge.success {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+        }
+        
+        .result-badge.running {
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+        }
+        
+        .result-badge.error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+        
+        .trial-result-content {
+            min-height: 100px;
+        }
+        
+        .result-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+        
+        .loading-spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-purple);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .patent-result-summary {
+            display: flex;
+            gap: 24px;
+            padding: 16px;
+            background: var(--bg-primary);
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .summary-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .summary-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .summary-value.success {
+            color: #22c55e;
+        }
+        
+        .patent-result-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        .patent-result-table th,
+        .patent-result-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .patent-result-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 12px;
+        }
+        
+        .patent-result-table td {
+            color: var(--text-primary);
+        }
+        
+        .tag-small {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--accent-purple);
+            border-radius: 4px;
+            font-size: 11px;
+            margin-right: 4px;
+        }
+        
+        .confidence {
+            color: #22c55e;
+            font-weight: 500;
+        }
+        
+        .more {
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+            padding: 12px !important;
+        }
+        
+        .normal-result-content {
+            padding: 16px;
+            background: var(--bg-primary);
+            border-radius: 12px;
+        }
+        
+        .result-text {
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+        
+        .result-analysis h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 8px 0;
+        }
+        
+        .result-analysis p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 1.6;
+        }
+        
+        .run-btn.orange {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+        }
+        
+        .run-btn.orange:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(245, 158, 11, 0.4);
+        }
+        
+        .try-result {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+            display: none;
+        }
+        
+        .try-result.show {
+            display: block;
+        }
+        
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        
+        .result-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .result-content {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        /* Workflow Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        
+        .modal-close:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+        
+        /* Steps */
+        .steps-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            padding: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+        }
+        
+        .step-nav-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .step-nav-btn:hover {
+            color: var(--text-primary);
+        }
+        
+        .step-nav-btn.active {
+            background: var(--accent-purple);
+            color: white;
+        }
+        
+        .step-nav-btn.completed {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+        }
+        
+        .step-nav-btn .step-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+        
+        .step-nav-btn.completed .step-num {
+            background: #22c55e;
+        }
+        
+        .step-content {
+            display: none;
+        }
+        
+        .step-content.active {
+            display: block;
+        }
+        
+        .step-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .step-desc {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+        
+        /* Form Elements */
+        .task-form {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+        }
+        
+        .model-preview {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        
+        .model-preview-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .model-preview-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .model-preview-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        /* Input Methods */
+        .input-methods {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .input-method-btn {
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .input-method-btn:hover {
+            border-color: var(--text-muted);
+        }
+        
+        .input-method-btn.active {
+            border-color: var(--accent-purple);
+            background: rgba(139, 92, 246, 0.1);
+        }
+        
+        .input-method-btn .icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .input-method-btn .label {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .patent-input-area {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .patent-textarea {
+            width: 100%;
+            height: 200px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            resize: none;
+            line-height: 1.8;
+        }
+        
+        .patent-textarea:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+        }
+        
+        .input-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            padding: 48px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--accent-purple);
+            background: rgba(139, 92, 246, 0.05);
+        }
+        
+        .file-upload-area .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .file-upload-area .title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .file-upload-area .desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .history-list {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 16px;
+        }
+        
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .history-item:hover {
+            background: var(--bg-secondary);
+        }
+        
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .history-item-info h4 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .history-item-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .history-item-count {
+            padding: 4px 10px;
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent-purple);
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        /* Config */
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        
+        .config-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .config-card h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .radio-item input {
+            display: none;
+        }
+        
+        .radio-item .radio-circle {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            position: relative;
+        }
+        
+        .radio-item input:checked + .radio-circle {
+            border-color: var(--accent-purple);
+        }
+        
+        .radio-item input:checked + .radio-circle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 8px;
+            height: 8px;
+            background: var(--accent-purple);
+            border-radius: 50%;
+        }
+        
+        .radio-item .radio-text {
+            font-size: 14px;
+        }
+        
+        .slider-group {
+            margin-top: 12px;
+        }
+        
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .slider-value {
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--accent-purple);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .select-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .select-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+        }
+        
+        .select-item select {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+        
+        /* Payment */
+        .order-summary {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .order-item.total {
+            font-weight: 600;
+            font-size: 18px;
+            padding-top: 16px;
+        }
+        
+        .order-label {
+            color: var(--text-secondary);
+        }
+        
+        .order-value {
+            font-weight: 500;
+        }
+        
+        .balance-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .balance-info h4 {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        
+        .balance-info .amount {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .balance-info .unit {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .recharge-btn {
+            padding: 10px 20px;
+            background: var(--accent-purple);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        /* Processing */
+        .processing-status {
+            text-align: center;
+            padding: 48px;
+        }
+        
+        .progress-ring {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 32px;
+            position: relative;
+        }
+        
+        .progress-ring svg {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 10;
+        }
+        
+        .progress-ring .bg {
+            stroke: var(--bg-tertiary);
+        }
+        
+        .progress-ring .progress {
+            stroke: var(--accent-purple);
+            stroke-linecap: round;
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            transition: stroke-dashoffset 0.5s;
+        }
+        
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        
+        .progress-percent {
+            font-size: 36px;
+            font-weight: 700;
+        }
+        
+        .progress-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .processing-info {
+            margin-bottom: 24px;
+        }
+        
+        .processing-info h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+        
+        .processing-info p {
+            color: var(--text-secondary);
+        }
+        
+        .queue-list {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: left;
+        }
+        
+        .queue-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .queue-item:last-child {
+            border-bottom: none;
+        }
+        
+        .queue-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .queue-status.done { background: #22c55e; }
+        .queue-status.running { background: var(--accent-purple); animation: pulse 1.5s infinite; }
+        .queue-status.pending { background: var(--text-muted); }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .queue-info {
+            flex: 1;
+        }
+        
+        .queue-info h4 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        
+        .queue-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .queue-progress {
+            font-size: 13px;
+            color: var(--accent-purple);
+            font-weight: 500;
+        }
+        
+        /* Results */
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .result-stat-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .result-stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .result-stat-card .label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .result-table {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        
+        .table-header {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr 1fr;
+            padding: 16px 20px;
+            background: var(--bg-tertiary);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        
+        .table-row {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr 1fr;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13px;
+        }
+        
+        .table-row:last-child {
+            border-bottom: none;
+        }
+        
+        .result-category {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .result-category.high { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .result-category.medium { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .result-category.low { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+        
+        .download-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .download-btn {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .download-btn.primary {
+            background: var(--accent-purple);
+            border: none;
+            color: white;
+        }
+        
+        .download-btn.primary:hover {
+            opacity: 0.9;
+        }
+        
+        .download-btn.secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+        
+        .download-btn.secondary:hover {
+            background: var(--bg-tertiary);
+        }
+        
+        /* Step Actions */
+        .step-actions {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 32px;
+        }
+        
+        .step-btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .step-btn.prev {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        
+        .step-btn.prev:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        .step-btn.next {
+            background: var(--accent-purple);
+            border: none;
+            color: white;
+        }
+        
+        .step-btn.next:hover {
+            opacity: 0.9;
+        }
+        
+        .step-btn.finish {
+            background: #22c55e;
+        }
+        
+        /* Loading */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            color: var(--text-secondary);
+        }
+        
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-purple);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <a href="index.html" class="back-btn">
+                <span>←</span>
+                <span>返回</span>
+            </a>
+            <span class="header-title">模型详情</span>
+        </div>
+        <div class="header-nav">
+            <button class="nav-btn">API文档</button>
+            <button class="nav-btn primary" id="runModelBtn" onclick="openWorkflow()">运行模型</button>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="main" id="mainContent">
+        <div class="loading">
+            <div class="loading-spinner"></div>
+            <p>加载中...</p>
+        </div>
+    </main>
+    
+    <!-- Workflow Modal -->
+    <div class="modal-overlay" id="workflowModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="workflowTitle">
+                    <span id="workflowIcon">🎯</span>
+                    <span id="workflowName">模型处理</span>
+                </h2>
+                <button class="modal-close" onclick="closeWorkflow()">✕</button>
+            </div>
+            <div class="modal-body">
+                <!-- Steps Navigation -->
+                <div class="steps-nav">
+                    <button class="step-nav-btn active" data-step="1">
+                        <span class="step-num">1</span>
+                        创建任务
+                    </button>
+                    <button class="step-nav-btn" data-step="2">
+                        <span class="step-num">2</span>
+                        输入数据
+                    </button>
+                    <button class="step-nav-btn" data-step="3">
+                        <span class="step-num">3</span>
+                        参数配置
+                    </button>
+                    <button class="step-nav-btn" data-step="4">
+                        <span class="step-num">4</span>
+                        确认支付
+                    </button>
+                    <button class="step-nav-btn" data-step="5">
+                        <span class="step-num">5</span>
+                        处理中
+                    </button>
+                    <button class="step-nav-btn" data-step="6">
+                        <span class="step-num">6</span>
+                        查看结果
+                    </button>
+                </div>
+                
+                <!-- Step 1: Create Task -->
+                <div class="step-content active" data-step="1">
+                    <h3 class="step-title">创建新任务</h3>
+                    <p class="step-desc">为本次任务设置一个名称，便于后续管理和查找</p>
+                    
+                    <div class="task-form">
+                        <div class="form-group">
+                            <label class="form-label">任务名称</label>
+                            <input type="text" class="form-input" id="taskName" placeholder="输入任务名称">
+                        </div>
+                        
+                        <div class="model-preview" id="modelPreview">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                    
+                    <div class="step-actions">
+                        <div></div>
+                        <button class="step-btn next" onclick="nextStep()">
+                            下一步
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Input Data -->
+                <div class="step-content" data-step="2">
+                    <h3 class="step-title">输入数据</h3>
+                    <p class="step-desc" id="step2Desc">上传或粘贴您的数据</p>
+                    
+                    <div class="input-methods" id="inputMethods">
+                        <div class="input-method-btn active" onclick="switchInputMethod('paste', this)">
+                            <div class="icon">📋</div>
+                            <div class="label">文本粘贴</div>
+                        </div>
+                        <div class="input-method-btn" onclick="switchInputMethod('upload', this)">
+                            <div class="icon">📁</div>
+                            <div class="label">上传文件</div>
+                        </div>
+                        <div class="input-method-btn" onclick="switchInputMethod('history', this)">
+                            <div class="icon">⏰</div>
+                            <div class="label">历史复用</div>
+                        </div>
+                        <div class="input-method-btn" onclick="switchInputMethod('template', this)">
+                            <div class="icon">📥</div>
+                            <div class="label">模版下载</div>
+                        </div>
+                    </div>
+                    
+                    <div id="inputPasteArea">
+                        <div class="patent-input-area">
+                            <textarea class="patent-textarea" id="patentList" placeholder="粘贴数据，每行一条"></textarea>
+                            <div class="input-actions">
+                                <span style="color: var(--text-secondary); font-size: 13px;">
+                                    已输入 <span id="patentCount">0</span> 条
+                                </span>
+                                <button class="nav-btn" onclick="clearPatents()">清空</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="inputUploadArea" style="display: none;">
+                        <div class="file-upload-area" onclick="document.getElementById('fileInput').click()">
+                            <div class="icon">📤</div>
+                            <div class="title">点击上传文件</div>
+                            <div class="desc">支持 .txt, .xlsx, .csv 格式</div>
+                        </div>
+                        <input type="file" id="fileInput" style="display: none;" accept=".txt,.xlsx,.csv">
+                    </div>
+                    
+                    <div id="inputHistoryArea" style="display: none;">
+                        <div class="history-list">
+                            <div class="history-item" onclick="selectHistory('history1')">
+                                <div class="history-item-info">
+                                    <h4>历史任务 1</h4>
+                                    <p>创建于 2024-03-15</p>
+                                </div>
+                                <span class="history-item-count">选择</span>
+                            </div>
+                            <div class="history-item" onclick="selectHistory('history2')">
+                                <div class="history-item-info">
+                                    <h4>历史任务 2</h4>
+                                    <p>创建于 2024-02-28</p>
+                                </div>
+                                <span class="history-item-count">选择</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="inputTemplateArea" style="display: none;">
+                        <div style="background: var(--bg-card); border-radius: 16px; padding: 24px; text-align: center;">
+                            <div style="font-size: 48px; margin-bottom: 16px;">📊</div>
+                            <h4 style="margin-bottom: 8px;">下载数据导入模板</h4>
+                            <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">
+                                使用模板可确保数据格式正确
+                            </p>
+                            <button class="download-btn primary" style="width: auto; display: inline-flex;" onclick="downloadTemplate('xlsx')">
+                                📥 下载 Excel 模板
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="step-actions">
+                        <button class="step-btn prev" onclick="prevStep()">
+                            <span>←</span>
+                            上一步
+                        </button>
+                        <button class="step-btn next" onclick="nextStep()">
+                            下一步
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Config -->
+                <div class="step-content" data-step="3">
+                    <h3 class="step-title">配置模型参数</h3>
+                    <p class="step-desc">根据需求调整参数设置</p>
+                    
+                    <div class="config-grid">
+                        <div class="config-card">
+                            <h4>📋 输出类型</h4>
+                            <div class="radio-group">
+                                <label class="radio-item">
+                                    <input type="radio" name="outputType" value="full" checked>
+                                    <span class="radio-circle"></span>
+                                    <span class="radio-text">完整输出（推荐）</span>
+                                </label>
+                                <label class="radio-item">
+                                    <input type="radio" name="outputType" value="simple">
+                                    <span class="radio-circle"></span>
+                                    <span class="radio-text">简洁输出</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="config-card">
+                            <h4>🎯 质量阈值</h4>
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <span>设置最低质量标准</span>
+                                    <span class="slider-value" id="thresholdValue">80%</span>
+                                </div>
+                                <input type="range" class="slider" min="50" max="100" value="80" oninput="updateThreshold(this.value)">
+                            </div>
+                        </div>
+                        
+                        <div class="config-card">
+                            <h4>📥 导出格式</h4>
+                            <div class="select-group">
+                                <div class="select-item">
+                                    <span>首选格式</span>
+                                    <select>
+                                        <option>JSON</option>
+                                        <option>Excel (.xlsx)</option>
+                                        <option>CSV (.csv)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="config-card">
+                            <h4>🔔 完成后通知</h4>
+                            <div class="radio-group">
+                                <label class="radio-item">
+                                    <input type="radio" name="notify" value="all" checked>
+                                    <span class="radio-circle"></span>
+                                    <span class="radio-text">邮件 + 站内通知</span>
+                                </label>
+                                <label class="radio-item">
+                                    <input type="radio" name="notify" value="none">
+                                    <span class="radio-circle"></span>
+                                    <span class="radio-text">无需通知</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-actions">
+                        <button class="step-btn prev" onclick="prevStep()">
+                            <span>←</span>
+                            上一步
+                        </button>
+                        <button class="step-btn next" onclick="nextStep()">
+                            下一步
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 4: Payment -->
+                <div class="step-content" data-step="4">
+                    <h3 class="step-title">确认订单 & 扣费</h3>
+                    <p class="step-desc">检查费用明细，确认后将从账户余额中扣除</p>
+                    
+                    <div class="order-summary">
+                        <div class="order-item">
+                            <span class="order-label">模型服务</span>
+                            <span class="order-value" id="orderModelName">-</span>
+                        </div>
+                        <div class="order-item">
+                            <span class="order-label">数据量</span>
+                            <span class="order-value" id="orderCount">0 条</span>
+                        </div>
+                        <div class="order-item">
+                            <span class="order-label">单价</span>
+                            <span class="order-value" id="orderPrice">¥0.00 / 条</span>
+                        </div>
+                        <div class="order-item total">
+                            <span class="order-label">应付金额</span>
+                            <span class="order-value" style="color: var(--accent-purple);" id="orderTotal">¥0.00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="balance-card">
+                        <div class="balance-info">
+                            <h4>账户余额</h4>
+                            <div>
+                                <span class="amount">¥ 1,286.50</span>
+                                <span class="unit"> 元</span>
+                            </div>
+                        </div>
+                        <button class="recharge-btn">充值</button>
+                    </div>
+                    
+                    <div class="step-actions">
+                        <button class="step-btn prev" onclick="prevStep()">
+                            <span>←</span>
+                            上一步
+                        </button>
+                        <button class="step-btn next" onclick="nextStep()">
+                            确认支付
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 5: Processing -->
+                <div class="step-content" data-step="5">
+                    <h3 class="step-title">后台处理中</h3>
+                    <p class="step-desc">任务已进入处理队列，请稍候...</p>
+                    
+                    <div class="processing-status">
+                        <div class="progress-ring">
+                            <svg width="160" height="160">
+                                <circle class="bg" cx="80" cy="80" r="70"></circle>
+                                <circle class="progress" cx="80" cy="80" r="70" id="progressCircle"></circle>
+                            </svg>
+                            <div class="progress-text">
+                                <div class="progress-percent" id="progressPercent">0%</div>
+                                <div class="progress-label">处理进度</div>
+                            </div>
+                        </div>
+                        
+                        <div class="processing-info">
+                            <h3 id="processingTitle">正在处理...</h3>
+                            <p>预计剩余时间：<span id="remainTime">约 5 秒</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="queue-list">
+                        <div class="queue-item">
+                            <div class="queue-status done"></div>
+                            <div class="queue-info">
+                                <h4>任务：<span id="queueTaskName">-</span></h4>
+                                <p>已完成</p>
+                            </div>
+                            <span class="queue-progress" style="color: #22c55e;">100%</span>
+                        </div>
+                        <div class="queue-item">
+                            <div class="queue-status running"></div>
+                            <div class="queue-info">
+                                <h4>当前任务</h4>
+                                <p>处理中...</p>
+                            </div>
+                            <span class="queue-progress" id="queueProgress">0%</span>
+                        </div>
+                        <div class="queue-item">
+                            <div class="queue-status pending"></div>
+                            <div class="queue-info">
+                                <h4>后续任务</h4>
+                                <p>排队中</p>
+                            </div>
+                            <span class="queue-progress" style="color: var(--text-muted);">等待</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 6: Results -->
+                <div class="step-content" data-step="6">
+                    <h3 class="step-title">处理结果</h3>
+                    <p class="step-desc">任务已完成，以下是处理结果</p>
+                    
+                    <div class="result-stats">
+                        <div class="result-stat-card">
+                            <div class="value" style="color: #22c55e;" id="resultTotal">0</div>
+                            <div class="label">总数量</div>
+                        </div>
+                        <div class="result-stat-card">
+                            <div class="value" style="color: #3b82f6;" id="resultSuccess">0</div>
+                            <div class="label">成功</div>
+                        </div>
+                        <div class="result-stat-card">
+                            <div class="value" style="color: #8b5cf6;" id="resultAvg">-</div>
+                            <div class="label">平均置信度</div>
+                        </div>
+                        <div class="result-stat-card">
+                            <div class="value" style="color: #f59e0b;" id="resultTime">0s</div>
+                            <div class="label">处理耗时</div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-table" id="resultTable">
+                        <div class="table-header">
+                            <span>序号</span>
+                            <span>分类结果</span>
+                            <span>置信度</span>
+                            <span>状态</span>
+                        </div>
+                    </div>
+                    
+                    <div class="download-actions">
+                        <button class="download-btn primary">
+                            📥 下载完整报告
+                        </button>
+                        <button class="download-btn secondary">
+                            📊 导出Excel
+                        </button>
+                        <button class="download-btn secondary">
+                            🔄 再次运行
+                        </button>
+                    </div>
+                    
+                    <div class="step-actions">
+                        <button class="step-btn prev" onclick="prevStep()">
+                            <span>←</span>
+                            上一步
+                        </button>
+                        <button class="step-btn finish" onclick="closeWorkflow()">
+                            ✓ 完成
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Model data - 与index.html保持一致
+        const models = [
+            { id: 1, name: "GPT-4o", vendor: "OpenAI", icon: "🤖", iconColor: "#10B981", description: "最强大的多模态大模型，支持文本、图像、音频的统一理解与生成", category: "llm", tags: ["多模态", "代码生成", "推理", "最新"], price: { input: 0.003, output: 0.012, unit: "美元/千token" }, rating: 4.9, usage: 1280000, capabilities: ["文本生成", "代码编写", "图像理解", "数据分析", "创意写作", "数学推理"], trialPlaceholder: "输入您的问题...", trialExample: "帮我分析一下当前AI市场的发展趋势，以及哪些细分领域最有投资价值", isPatentModel: false },
+            { id: 2, name: "Claude 3.5 Sonnet", vendor: "Anthropic", icon: "🧠", iconColor: "#8B5CF6", description: "擅长长文本理解与分析，支持20万token超长上下文", category: "llm", tags: ["长文本", "分析", "安全"], price: { input: 0.003, output: 0.015, unit: "美元/千token" }, rating: 4.8, usage: 856000, capabilities: ["长文本处理", "代码审查", "文档分析", "创意写作", "安全对齐"], trialPlaceholder: "输入您的代码或文本...", trialExample: "帮我审查这段Python代码的性能问题：\n\ndef find_pairs(nums, target):\n    result = []\n    for i in range(len(nums)):\n        for j in range(i+1, len(nums)):\n            if nums[i] + nums[j] == target:\n                result.append((i, j))\n    return result", isPatentModel: false },
+            { id: 3, name: "文心一言 4.0", vendor: "百度", icon: "📝", iconColor: "#2936E7", description: "百度自研大语言模型，中文理解与生成能力领先", category: "llm", tags: ["中文优化", "百度云", "最新"], price: { input: 0.012, output: 0.012, unit: "元/千token" }, rating: 4.6, usage: 2340000, capabilities: ["中文处理", "知识问答", "文学创作", "商业文案", "代码生成"], trialPlaceholder: "输入您的创作需求...", trialExample: "写一篇关于人工智能改变未来工作方式的散文，要求有深度、有文采", isPatentModel: false },
+            { id: 4, name: "通义千问 2.5", vendor: "阿里云", icon: "💬", iconColor: "#FF6A00", description: "阿里云大模型，支持中英双语及100+语言", category: "llm", tags: ["多语言", "开源"], price: { input: 0.002, output: 0.006, unit: "元/千token" }, rating: 4.7, usage: 1890000, capabilities: ["多语言处理", "知识问答", "代码助手", "创意文案", "Agent开发"], trialPlaceholder: "输入内容...", trialExample: "Please translate the following text to Chinese and summarize the key points:\n\nArtificial intelligence is rapidly transforming industries worldwide. Machine learning algorithms are now capable of performing complex tasks that once required human intelligence.", isPatentModel: false },
+            { id: 5, name: "DALL-E 3", vendor: "OpenAI", icon: "🎨", iconColor: "#10A庸", description: "最新图像生成模型，精准理解复杂指令，生成高质量图片", category: "image", tags: ["图像生成", "艺术", "最新"], badge: "new", price: { input: 0.04, output: 0.08, unit: "美元/张" }, rating: 4.9, usage: 567000, capabilities: ["文生图", "图像编辑", "风格迁移", "海报设计", "概念图"], trialPlaceholder: "描述您想生成的图像...", trialExample: "画一张未来城市的概念图，高楼林立，天空中有飞行汽车，城市被绿色植物环绕，科技感与自然和谐共存", isPatentModel: false },
+            { id: 6, name: "Stable Diffusion XL", vendor: "Stability AI", icon: "✨", iconColor: "#00D2FF", description: "开源图像生成模型，支持高度自定义", category: "image", tags: ["开源", "图像生成", "可定制"], price: { input: 0.001, output: 0.001, unit: "元/次" }, rating: 4.5, usage: 980000, capabilities: ["文生图", "图生图", "局部重绘", "ControlNet", "LoRA定制"], trialPlaceholder: "描述您想生成的图像...", trialExample: "赛博朋克风格的未来都市夜景，霓虹灯光闪烁，高科技全息广告牌，雨中街道上有人撑着透明伞", isPatentModel: false },
+            { id: 7, name: "战略新兴分类标注", vendor: "智能空间", icon: "🎯", iconColor: "#0EA5E9", description: "基于深度学习的专利战略新兴产业分类标注模型，自动识别专利所属的新兴产业类别", category: "industry", tags: ["专利分析", "产业分类", "战略新兴", "批量处理"], badge: "industry", price: { input: 0.5, output: 0.5, unit: "元/百条" }, rating: 4.8, usage: 456000, capabilities: ["批量专利分类", "战略新兴产业识别", "置信度评分", "结果导出", "异步处理"], trialPlaceholder: "输入专利申请号，每行一个...", trialExample: "CN202410001234.5\nCN202410002345.6\nCN202410003456.7", isPatentModel: true },
+            { id: 8, name: "ernie-bot-4", vendor: "百度", icon: "🦉", iconColor: "#2936E7", description: "文心大模型4.0企业版，更强推理能力", category: "llm", tags: ["企业版", "最新"], badge: "popular", price: { input: 0.024, output: 0.048, unit: "元/千token" }, rating: 4.6, usage: 1890000, capabilities: ["企业级应用", "复杂推理", "代码生成", "知识图谱", "插件支持"], trialPlaceholder: "输入您的分析需求...", trialExample: "分析这个商业案例的风险与机会：\n\n某科技公司计划推出一款基于AI的在线教育平台，目标用户是K12学生，市场规模预计500亿。竞争对手包括猿辅导、学而思等。", isPatentModel: false },
+            { id: 9, name: "Midjourney V6", vendor: "Midjourney", icon: "🖼️", iconColor: "#5865F2", description: "艺术级图像生成，擅长创意艺术风格", category: "image", tags: ["艺术", "创意", "高质量"], price: { input: 0.035, output: 0.035, unit: "美元/张" }, rating: 4.9, usage: 423000, capabilities: ["艺术创作", "产品设计", "场景渲染", "头像生成", "风格探索"], trialPlaceholder: "描述您的设计需求...", trialExample: "设计一款极简风格的APP图标，主色调为蓝色和白色，图标是一个抽象的波浪形状，代表海洋和科技", isPatentModel: false },
+            { id: 10, name: "CosyVoice", vendor: "阿里云", icon: "🎙️", iconColor: "#FF6A00", description: "高品质语音合成，支持多语言多音色", category: "voice", tags: ["语音合成", "TTS", "多音色"], price: { input: 0.1, output: 0.1, unit: "元/千次" }, rating: 4.6, usage: 345000, capabilities: ["文字转语音", "声音克隆", "情感合成", "多语言", "实时合成"], trialPlaceholder: "输入要转换的文本...", trialExample: "欢迎使用智能语音合成服务，您可以将任意文本转换为自然流畅的语音，支持多种语言和音色选择。", isPatentModel: false },
+            { id: 11, name: "混元-embedding", vendor: "腾讯云", icon: "🔢", iconColor: "#07C160", description: "腾讯自研向量嵌入模型，支持1536维向量输出", category: "llm", tags: ["向量", "RAG", "检索"], price: { input: 0.0001, output: 0.0001, unit: "元/千token" }, rating: 4.7, usage: 1560000, capabilities: ["向量生成", "语义检索", "相似度计算", "知识库构建", "RAG应用"], trialPlaceholder: "输入要转换的文本...", trialExample: "人工智能技术的发展历程：从1956年达特茅斯会议提出AI概念，到深度学习在2012年崛起，再到如今的大语言模型时代，AI正在深刻改变各行各业。", isPatentModel: false },
+            { id: 12, name: "GPT-4o-mini", vendor: "OpenAI", icon: "⚡", iconColor: "#10A庸", description: "轻量级高速模型，性价比极佳", category: "llm", tags: ["轻量", "快速", "经济"], badge: "new", price: { input: 0.00015, output: 0.0006, unit: "美元/千token" }, rating: 4.7, usage: 2340000, capabilities: ["快速响应", "文本处理", "代码补全", "摘要生成", "翻译"], trialPlaceholder: "输入要处理的内容...", trialExample: "快速总结这篇新闻的核心内容：\n\n今日，全球AI芯片市场传来重磅消息，某科技巨头宣布推出新一代AI芯片，采用3nm工艺，性能提升40%，功耗降低30%。分析师预计，这将推动AI应用更快普及。", isPatentModel: false }
+        ];
+        
+        // Get model ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const modelId = parseInt(urlParams.get('model')) || 7;
+        const currentModel = models.find(m => m.id === modelId) || models[6]; // 默认显示战略新兴分类标注
+        
+        let currentStep = 1;
+        
+        // Get badge HTML
+        function getBadgeHtml(badge) {
+            if (!badge) return '';
+            const badgeMap = {
+                'new': '<span class="model-badge new">新</span>',
+                'popular': '<span class="model-badge popular">热门</span>',
+                'industry': '<span class="model-badge industry">行业专用</span>'
+            };
+            return badgeMap[badge] || '';
+        }
+        
+        // Get button class based on model category
+        function getButtonClass(model) {
+            if (model.isPatentModel) return 'green';
+            if (model.category === 'image') return 'orange';
+            if (model.category === 'voice') return 'green';
+            return 'purple';
+        }
+        
+        // Render model detail page
+        function renderModelDetail() {
+            const main = document.getElementById('mainContent');
+            const btnClass = getButtonClass(currentModel);
+            
+            const tagsHtml = currentModel.tags.map(tag => 
+                `<span class="tag highlight">${tag}</span>`
+            ).join('');
+            
+            const capabilitiesHtml = currentModel.capabilities.map(cap => `
+                <div class="capability-item">
+                    <span class="capability-check">✓</span>
+                    <span class="capability-text">${cap}</span>
+                </div>
+            `).join('');
+            
+            main.innerHTML = `
+                <!-- Hero Section -->
+                <section class="hero">
+                    <div class="model-icon-large" style="background: linear-gradient(135deg, ${currentModel.iconColor}, ${currentModel.iconColor}80);">
+                        ${currentModel.icon}
+                    </div>
+                    <div class="model-info">
+                        ${getBadgeHtml(currentModel.badge)}
+                        <h1 class="model-name">${currentModel.name}</h1>
+                        <div class="model-vendor">
+                            <span>🏢</span>
+                            <span>${currentModel.vendor}</span>
+                            <span>·</span>
+                            <span style="color: #22c55e;">● 在线</span>
+                        </div>
+                        <p class="model-desc">${currentModel.description}</p>
+                        <div class="model-stats">
+                            <div class="stat">
+                                <div class="stat-value">${currentModel.rating}</div>
+                                <div class="stat-label">用户评分</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">${(currentModel.usage / 1000).toFixed(0)}K+</div>
+                                <div class="stat-label">已使用</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Tags Section -->
+                <section class="tags-section">
+                    <h2 class="section-title">🏷️ 模型标签</h2>
+                    <div class="tags-grid">
+                        ${tagsHtml}
+                    </div>
+                </section>
+                
+                <!-- Capabilities Section -->
+                <section class="capabilities-section">
+                    <h2 class="section-title">⚡ 模型能力</h2>
+                    <div class="capabilities-grid">
+                        <div class="capability-card" style="grid-column: span 2;">
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                                ${capabilitiesHtml}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Pricing Section -->
+                <section class="pricing-section">
+                    <h2 class="section-title">💰 计费方式</h2>
+                    <div class="pricing-grid">
+                        <div class="pricing-card">
+                            <div class="pricing-label">输入价格</div>
+                            <div class="pricing-value">¥${currentModel.price.input}</div>
+                            <div class="pricing-unit">${currentModel.price.unit}</div>
+                        </div>
+                        <div class="pricing-card">
+                            <div class="pricing-label">输出价格</div>
+                            <div class="pricing-value">¥${currentModel.price.output}</div>
+                            <div class="pricing-unit">${currentModel.price.unit}</div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Try Section -->
+                <section class="try-section">
+                    <div class="try-header">
+                        <h2 class="try-title">🚀 立即试用</h2>
+                    </div>
+                    <div class="try-input-area">
+                        <textarea class="try-input" id="trialInput" placeholder="${currentModel.trialPlaceholder}">${currentModel.trialExample || ''}</textarea>
+                        ${currentModel.isPatentModel ? '<span class="input-hint">支持批量粘贴，最多500条</span>' : ''}
+                    </div>
+                    <div class="try-controls">
+                        ${currentModel.isPatentModel ? `
+                            <div class="param-select">
+                                <span class="param-label">标注类型：</span>
+                                <select class="param-dropdown" id="trialAnnotationType">
+                                    <option value="full">完整分类</option>
+                                    <option value="main">主分类</option>
+                                    <option value="sub">子分类</option>
+                                </select>
+                            </div>
+                        ` : '<div></div>'}
+                        <div class="trial-buttons">
+                            <button class="trial-test-btn" onclick="runTrial()">
+                                <span>▶</span>
+                                <span>试运行</span>
+                            </button>
+                            <button class="run-btn ${btnClass}" onclick="openWorkflow()">
+                                <span>▶</span>
+                                <span>运行模型</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Trial Result Section -->
+                <section class="trial-result-section" id="trialResultSection" style="display: none;">
+                    <div class="trial-result-header">
+                        <h3>试运行结果</h3>
+                        <span class="result-badge" id="resultBadge">成功</span>
+                    </div>
+                    <div class="trial-result-content" id="trialResultContent">
+                        <!-- 结果将在这里展示 -->
+                    </div>
+                </section>
+            `;
+        }
+        
+        function runTrial() {
+            const input = document.getElementById('trialInput').value.trim();
+            if (!input) {
+                alert('请输入内容');
+                return;
+            }
+            
+            const resultSection = document.getElementById('trialResultSection');
+            const resultContent = document.getElementById('trialResultContent');
+            const resultBadge = document.getElementById('resultBadge');
+            
+            // 显示结果区域
+            resultSection.style.display = 'block';
+            resultBadge.textContent = '运行中...';
+            resultBadge.className = 'result-badge running';
+            
+            resultContent.innerHTML = `
+                <div class="result-loading">
+                    <div class="loading-spinner"></div>
+                    <span>正在分析...</span>
+                </div>
+            `;
+            
+            // 模拟运行
+            setTimeout(() => {
+                // 根据模型类型生成不同的结果
+                let resultHTML = '';
+                
+                if (currentModel.isPatentModel) {
+                    // 专利模型结果
+                    const annotationType = document.getElementById('trialAnnotationType')?.value || 'full';
+                    resultHTML = generatePatentTrialResult(input, annotationType);
+                } else {
+                    // 普通模型结果
+                    resultHTML = generateNormalTrialResult(input);
+                }
+                
+                resultBadge.textContent = '成功';
+                resultBadge.className = 'result-badge success';
+                resultContent.innerHTML = resultHTML;
+                
+                // 滚动到结果区域
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 1500);
+        }
+        
+        function generatePatentTrialResult(input, type) {
+            const lines = input.split('\n').filter(l => l.trim());
+            const count = lines.length || 1;
+            
+            return `
+                <div class="patent-result-summary">
+                    <div class="summary-item">
+                        <span class="summary-label">处理数量</span>
+                        <span class="summary-value">${count} 条</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">成功</span>
+                        <span class="summary-value success">${count} 条</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">失败</span>
+                        <span class="summary-value">0 条</span>
+                    </div>
+                </div>
+                <div class="patent-result-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>专利号</th>
+                                <th>分类结果</th>
+                                <th>置信度</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${lines.slice(0, 5).map(line => `
+                                <tr>
+                                    <td>${line.trim()}</td>
+                                    <td><span class="tag-small">新一代信息技术</span> <span class="tag-small">人工智能</span></td>
+                                    <td><span class="confidence">98.5%</span></td>
+                                </tr>
+                            `).join('')}
+                            ${count > 5 ? `<tr><td colspan="3" class="more">还有 ${count - 5} 条...</td></tr>` : ''}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        function generateNormalTrialResult(input) {
+            return `
+                <div class="normal-result-content">
+                    <div class="result-text">
+                        ${input.substring(0, 100)}${input.length > 100 ? '...' : ''}
+                    </div>
+                    <div class="result-analysis">
+                        <h4>分析结果</h4>
+                        <p>基于输入内容，模型已完成处理。这是对输入内容的智能分析和理解结果展示。</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function openWorkflow() {
+            // 将试用输入的内容传递到流程
+            const trialInput = document.getElementById('trialInput').value;
+            if (trialInput) {
+                document.getElementById('patentList').value = trialInput;
+            }
+            
+            document.getElementById('workflowModal').classList.add('active');
+            currentStep = 1;
+            
+            // Update workflow header
+            document.getElementById('workflowIcon').textContent = currentModel.icon;
+            document.getElementById('workflowName').textContent = currentModel.name;
+            
+            // Update model preview
+            document.getElementById('modelPreview').innerHTML = `
+                <div class="model-preview-icon" style="background: linear-gradient(135deg, ${currentModel.iconColor}, ${currentModel.iconColor}80);">${currentModel.icon}</div>
+                <div class="model-preview-info">
+                    <h4>${currentModel.name}</h4>
+                    <p>${currentModel.vendor} · ¥${currentModel.price.input} / ${currentModel.price.unit}</p>
+                </div>
+            `;
+            
+            // Update step 2 description
+            if (currentModel.isPatentModel) {
+                document.getElementById('step2Desc').textContent = '上传或粘贴专利申请号，支持多种输入方式';
+                document.getElementById('patentList').placeholder = '粘贴专利申请号，每行一个\n\n例如：\nCN202410001234.5\nCN202410002345.6';
+            } else {
+                document.getElementById('step2Desc').textContent = '上传或粘贴您的数据';
+                document.getElementById('patentList').placeholder = '粘贴数据，每行一条...';
+            }
+            
+            updateStepUI();
+        }
+        
+        function closeWorkflow() {
+            document.getElementById('workflowModal').classList.remove('active');
+        }
+        
+        function nextStep() {
+            if (currentStep < 6) {
+                currentStep++;
+                updateStepUI();
+                updateOrderInfo();
+                
+                if (currentStep === 5) {
+                    startProgressAnimation();
+                }
+                
+                if (currentStep === 6) {
+                    updateResults();
+                }
+            }
+        }
+        
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepUI();
+            }
+        }
+        
+        function updateStepUI() {
+            document.querySelectorAll('.step-nav-btn').forEach(btn => {
+                const step = parseInt(btn.dataset.step);
+                btn.classList.remove('active', 'completed');
+                if (step === currentStep) {
+                    btn.classList.add('active');
+                } else if (step < currentStep) {
+                    btn.classList.add('completed');
+                }
+            });
+            
+            document.querySelectorAll('.step-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelector(`.step-content[data-step="${currentStep}"]`).classList.add('active');
+        }
+        
+        function updateOrderInfo() {
+            const count = document.getElementById('patentList').value.split('\n').filter(l => l.trim()).length || 3;
+            const price = currentModel.price.input;
+            
+            document.getElementById('orderModelName').textContent = currentModel.name;
+            document.getElementById('orderCount').textContent = count + ' 条';
+            document.getElementById('orderPrice').textContent = '¥' + price + ' / ' + currentModel.price.unit;
+            document.getElementById('orderTotal').textContent = '¥' + (count * price).toFixed(2);
+            
+            document.getElementById('queueTaskName').textContent = document.getElementById('taskName').value || '新任务';
+            document.getElementById('processingTitle').textContent = '正在处理...';
+        }
+        
+        function startProgressAnimation() {
+            let progress = 0;
+            const circle = document.getElementById('progressCircle');
+            const percent = document.getElementById('progressPercent');
+            const queueProgress = document.getElementById('queueProgress');
+            const circumference = 2 * Math.PI * 70;
+            
+            circle.style.strokeDasharray = circumference;
+            
+            const interval = setInterval(() => {
+                progress += 2;
+                const offset = circumference - (progress / 100) * circumference;
+                circle.style.strokeDashoffset = offset;
+                percent.textContent = progress + '%';
+                queueProgress.textContent = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        nextStep();
+                    }, 500);
+                }
+            }, 60);
+        }
+        
+        function updateResults() {
+            const results = currentModel.isPatentModel ? [
+                { id: 1, category: '新一代信息技术产业', confidence: 95.2, status: '成功' },
+                { id: 2, category: '高端装备制造产业', confidence: 88.7, status: '成功' },
+                { id: 3, category: '新材料产业', confidence: 82.1, status: '成功' }
+            ] : [
+                { id: 1, category: '分析结果 A', confidence: 94.5, status: '成功' },
+                { id: 2, category: '分析结果 B', confidence: 91.2, status: '成功' },
+                { id: 3, category: '分析结果 C', confidence: 88.9, status: '成功' }
+            ];
+            
+            const totalCount = results.length;
+            const avgConfidence = (results.reduce((a, b) => a + b.confidence, 0) / results.length).toFixed(1);
+            
+            document.getElementById('resultTotal').textContent = totalCount;
+            document.getElementById('resultSuccess').textContent = totalCount;
+            document.getElementById('resultAvg').textContent = avgConfidence + '%';
+            document.getElementById('resultTime').textContent = '0.8s';
+            
+            const tableHtml = results.map(r => {
+                const catClass = r.confidence >= 90 ? 'high' : r.confidence >= 80 ? 'medium' : 'low';
+                return `
+                    <div class="table-row">
+                        <span>${r.id}</span>
+                        <span><span class="result-category ${catClass}">${r.category}</span></span>
+                        <span style="color: ${r.confidence >= 90 ? '#22c55e' : r.confidence >= 80 ? '#f59e0b' : '#3b82f6'};">${r.confidence}%</span>
+                        <span style="color: #22c55e;">${r.status}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('resultTable').innerHTML = `
+                <div class="table-header">
+                    <span>序号</span>
+                    <span>分类结果</span>
+                    <span>置信度</span>
+                    <span>状态</span>
+                </div>
+                ${tableHtml}
+            `;
+        }
+        
+        function switchInputMethod(method, el) {
+            document.querySelectorAll('.input-method-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            el.classList.add('active');
+            
+            document.getElementById('inputPasteArea').style.display = method === 'paste' ? 'block' : 'none';
+            document.getElementById('inputUploadArea').style.display = method === 'upload' ? 'block' : 'none';
+            document.getElementById('inputHistoryArea').style.display = method === 'history' ? 'block' : 'none';
+            document.getElementById('inputTemplateArea').style.display = method === 'template' ? 'block' : 'none';
+        }
+        
+        function clearPatents() {
+            document.getElementById('patentList').value = '';
+            document.getElementById('patentCount').textContent = '0';
+        }
+        
+        function selectHistory(id) {
+            alert('已选择历史任务：' + id);
+        }
+        
+        function downloadTemplate(type) {
+            alert('下载 ' + type.toUpperCase() + ' 模板');
+        }
+        
+        function updateThreshold(value) {
+            document.getElementById('thresholdValue').textContent = value + '%';
+        }
+        
+        // Patent count update
+        document.addEventListener('DOMContentLoaded', function() {
+            renderModelDetail();
+            
+            document.addEventListener('input', function(e) {
+                if (e.target.id === 'patentList') {
+                    const lines = e.target.value.split('\n').filter(line => line.trim());
+                    document.getElementById('patentCount').textContent = Math.min(lines.length, 500);
+                }
+            });
+            
+            document.getElementById('fileInput').addEventListener('change', function(e) {
+                if (this.files.length > 0) {
+                    alert('已选择文件：' + this.files[0].name);
+                }
+            });
+            
+            document.getElementById('workflowModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeWorkflow();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
